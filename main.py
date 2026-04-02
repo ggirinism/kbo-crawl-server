@@ -57,10 +57,11 @@ def crawl_teams():
     today = now.strftime('%Y-%m-%d')
     rows = [{'rank': t.get('ranking'), 'teamCode': t.get('teamId'),
              'teamName': t.get('teamName') or t.get('teamShortName'),
-             'games': t.get('teamGameCount'), 'wins': t.get('teamWin'),
-             'draws': t.get('teamDraw'), 'losses': t.get('teamLose'),
-             'winRate': t.get('teamWinRate'), 'gb': t.get('teamGb'),
-             'streak': t.get('teamStreak'), 'recent10': t.get('teamRecent')} for t in teams]
+             'teamImageUrl': t.get('teamImageUrl'),
+             'games': t.get('gameCount'), 'wins': t.get('winGameCount'),
+             'draws': t.get('drawnGameCount'), 'losses': t.get('loseGameCount'),
+             'winRate': t.get('wra'), 'gb': t.get('gameBehind'),
+             'streak': t.get('continuousGameResult'), 'recent10': t.get('lastFiveGames')} for t in teams]
     db.collection('kbo_standings').document(today).set({
         'date': today, 'year': now.year, 'month': now.month, 'day': now.day,
         'teams': rows, 'source': 'naver_api', 'crawledAt': firestore.SERVER_TIMESTAMP,
@@ -145,7 +146,7 @@ class CrawlHandler(BaseHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
 
     def do_GET(self):
-        if self.path == '/health':
+        if self.path in ('/health', '/ping', '/'):
             self._json({'status': 'ok', 'time': datetime.datetime.now(KST).isoformat()})
         elif self.path.startswith('/crawl/'):
             crawl_type = self.path.split('/')[-1]
